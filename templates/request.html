@@ -1,0 +1,36 @@
+{% load money static %}
+<div class="hero">
+  <form id="request" action="{% url 'create' role %}" method="post">
+    {% csrf_token %}
+    <h1>Чем вам помочь?</h1>
+    <p>Опишите задачу или выберите пример из списка.</p>
+    <div class="entry">
+      <input id="task" name="description" aria-label="Описание задачи" placeholder="Например, течёт кран на кухне" maxlength="300" required autocomplete="off">
+      <input type="hidden" name="master" id="chosen">
+      <button id="examples" type="button" aria-label="Примеры задач" aria-controls="options" aria-expanded="false"><img src="{% static 'assets/down.png' %}" alt="" width="23"></button>
+      <div id="options" hidden>
+      {% for m in masters %}
+        <button type="button" data-id="{{ m.pk }}" data-name="{{ m.name }}" data-price="{{ m.base_price|money }}" data-task="{{ m.example }}">
+          <img width="23" src="/static/assets/{{ m.icon }}.png" alt="">
+          <span>{{ m.example }}<small>{{ m.name }} · {{ m.base_price|money }}</small></span>
+        </button>
+      {% empty %}<p>Сейчас нет доступных мастеров.</p>{% endfor %}
+      </div>
+    </div>
+    <div class="row send">
+      <button class="large" id="send">Создать заявку</button>
+      <div class="row assurance">
+        <img src="{% static 'assets/shield.png' %}" width="31" alt="">
+        <span aria-live="polite" id="preview" data-name="{{ universal.name }}" data-price="{% if universal %}{{ universal.base_price|money }}{% endif %}">Проверенные мастера<br>Оплата после согласования</span>
+      </div>
+    </div>
+  </form>
+  <div class="prices">
+    <h2>Ориентировочные цены</h2>
+    {% for name, icon, price, m in prices %}
+    <button type="button" class="cost" {% if m %}data-pick="{{ m.pk }}" title="{{ m.example }}"{% else %}disabled title="Мастер недоступен"{% endif %}>
+      <img src="/static/assets/{{ icon }}.png" alt="" width="20"><span>{{ name }}</span><strong>{{ price|money }}</strong>
+    </button>
+    {% endfor %}
+  </div>
+</div>

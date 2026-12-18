@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ title }}</h1>
+<div class="columns">
+  <section class="surface staff">
+    {% for m in masters %}
+    <form class="employee" method="post">
+      {% csrf_token %}<input type="hidden" name="master" value="{{ m.pk }}">
+      <div class="row person">
+        <span class="tile"><img src="/static/assets/{{ m.icon }}.png" alt="" width="25"></span>
+        <div><strong>{{ m.name }}</strong><small>{{ m.category }}{% if locked %} · {{ m.account.user.username }}{% endif %}</small></div>
+      </div>
+      <div class="row">
+        {% if locked %}<button class="plain" name="action" value="reset" data-confirm="Заменить пароль мастера {{ m.name }}?">Новый пароль</button>{% endif %}
+        {% if m.verified %}<button class="light" name="action" value="block">Заблокировать</button>
+        {% else %}
+          <button class="light" name="action" value="enable">Разблокировать</button>
+          <button class="warn" name="action" value="dismiss" data-confirm="Уволить мастера {{ m.name }}? Вернуть аккаунт будет нельзя. История заявок сохранится.">Уволить</button>
+        {% endif %}
+      </div>
+    </form>
+    {% empty %}<p class="empty">Список мастеров пуст.</p>{% endfor %}
+  </section>
+  <form method="post" class="surface sheet stack">
+    {% csrf_token %}<h2>Добавить мастера</h2>
+    {{ form.as_div }}
+    <button name="action" value="add">Добавить</button>
+    {% if locked %}<p class="muted">Логин и пароль появятся после добавления мастера. Сохраните их для входа.</p>{% endif %}
+  </form>
+</div>
+<p class="muted foot">Чтобы уволить мастера, сначала заблокируйте его. История заявок сохранится.</p>
+{% endblock %}

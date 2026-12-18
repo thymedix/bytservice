@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load money static %}
+{% block width %}narrow{% endblock %}
+{% block content %}
+<article class="surface sheet stack">
+  <div class="row between"><h1>{{ title }}</h1><span class="pill {{ o.color }}">{{ o.state }}</span></div>
+  <div class="row person">
+    <span class="tile"><img src="/static/assets/{{ o.master.icon }}.png" alt="" width="28"></span>
+    <div><h2>{{ o.description }}</h2><small>{{ o.master.name }} · {{ o.master.category }} · {{ o.created|date:"d.m.Y H:i" }}</small></div>
+  </div>
+  <div class="notice {{ o.analysis.1 }}"><strong>ИИ-анализ цен</strong><br>Ориентир {{ o.master.base_price|money }} · {{ o.analysis.0 }}</div>
+  {% if o.had_markup and o.total <= o.master.base_price %}<p class="muted">Ранее мастер выставлял смету выше ориентира.</p>{% endif %}
+  {% if bill %}
+    {% if o.status == "Отклонено" %}<p>Счёт отклонён. Исправьте смету и отправьте её повторно.</p>{% endif %}
+    <form method="post" class="stack">{% csrf_token %}
+      <input type="hidden" name="revision" value="{{ revision }}">
+      {{ bill.as_div }}
+      <button name="action" value="bill">Отправить смету</button>
+    </form>
+  {% else %}
+    {% if o.total %}
+      <dl>
+        <div><dt>Работа</dt><dd>{{ o.labor|money }}</dd></div>
+        <div><dt>Материалы и покупки</dt><dd>{{ o.materials|money }}</dd></div>
+        <div><dt>Итого</dt><dd>{{ o.total|money }}</dd></div>
+      </dl>
+      {% if o.note %}<p class="muted">{{ o.note }}</p>{% endif %}
+    {% endif %}
+    {% if over %}<p class="notice warn">При оплате будет превышен дневной лимит {{ wallet.daily_limit|money }}. Это предупреждение, оплатить счёт можно.</p>{% endif %}
+    {% if o.paid_at %}
+      <p>Оплачено {{ o.paid_at|date:"d.m.Y в H:i" }}</p>
+      <a class="button" href="{% url 'receipt' role o.pk %}">Сохранить чек</a>
+    {% elif not o.master.verified %}
+      <p class="notice warn">{% if o.master.dismissed %}Мастер уволен. Создайте новую заявку.{% else %}Администратор заблокировал мастера. Действия по заявке приостановлены.{% endif %}</p>
+    {% elif can_review %}
+      <form class="row actions" method="post">{% csrf_token %}
+        <input type="hidden" name="revision" value="{{ revision }}">
+        <button class="light" name="action" value="reject">Отклонить</button>
+        <button class="approve" name="action" value="approve">Одобрить</button>
+      </form>
+    {% elif can_pay %}
+      {% if wallet.card %}
+        <p>Учебная карта •• {{ wallet.card }}. Деньги списаны не будут.</p>
+        <form class="stack" method="post" data-confirm="Подтвердить учебную оплату на {{ o.total|money }} с карты •• {{ wallet.card }}?">{% csrf_token %}
+          <input type="hidden" name="revision" value="{{ revision }}">
+          <button name="action" value="pay">Оплатить {{ o.total|money }}</button>
+        </form>
+      {% else %}
+        <p class="notice warn">Родственнику нужно выбрать учебную карту в разделе «Карта и лимит».</p>
+        {% if role == "relative" %}<a class="button" href="{% url 'card' role %}">Карта и лимит</a>{% endif %}
+      {% endif %}
+    {% elif o.status == "На проверке" %}<p>Смета ждёт решения родственника.</p>
+    {% elif o.status == "Ждём смету" %}<p>Когда мастер укажет стоимость работы и материалов, здесь появится смета.</p>
+    {% elif o.status == "Отклонено" %}<p>Мастер может исправить смету и отправить её повторно.</p>{% endif %}
+  {% endif %}
+</article>
+{% endblock %}

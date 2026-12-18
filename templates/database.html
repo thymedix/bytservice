@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ title }}</h1>
+<div class="columns equal">
+  <section class="surface sheet stack">
+    <h2>Экспорт базы</h2>
+    <p>В копию войдут мастера, заявки и настройки учебной карты. Логины и пароли останутся в приложении.</p>
+    <a class="button" href="{% url 'export' role 'db' %}">Скачать SQLite (.db)</a>
+    <a class="button light" href="{% url 'export' role 'sql' %}">Скачать для phpMyAdmin (.sql)</a>
+    {% if backup %}
+      <p>Резервная копия от {{ backup.created|date:"d.m.Y H:i" }}</p>
+      <a class="button soft" href="{% url 'export' role 'backup' %}">Скачать базу до импорта</a>
+    {% endif %}
+  </section>
+  <form method="post" enctype="multipart/form-data" class="surface sheet stack">
+    {% csrf_token %}<h2>Импорт базы</h2>
+    <p>Выберите файл .db или .sql из БытСервиса до 10 МБ. Перед заменой сохранится одна резервная копия.</p>
+    <input type="file" name="file" accept=".db,.sql" aria-label="Файл БытСервиса" required>
+    {% if locked %}<p class="muted">Для новых мастеров после импорта задайте пароль в разделе «Мастера».</p>{% endif %}
+    <label class="row check"><input type="checkbox" name="confirm" required>Заменить текущие данные</label>
+    <button>Импортировать</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} · БытСервис</title>
+  <link rel="icon" href="{% static 'assets/brand.png' %}">
+  <link rel="stylesheet" href="{% static 'style.css' %}">
+  <script defer src="{% static 'app.js' %}"></script>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="{% url 'home' %}"><img width="40" height="40" src="{% static 'assets/brand.png' %}" alt="">БытСервис</a>
+    {% if role %}
+      {% if locked %}
+        <form class="row account" action="{% url 'logout' %}" method="post">{% csrf_token %}
+          <a class="nav-link" href="{% url 'panel' role %}">{{ role_name }}</a>
+          <button class="light">Выйти</button>
+        </form>
+      {% else %}
+        <nav aria-label="Выбор роли">{% for key, label in roles.items %}
+          <a class="nav-link" href="{% url 'panel' key %}" {% if role == key %}aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}</nav>
+      {% endif %}
+    {% else %}<span class="muted">Учебная версия</span>{% endif %}
+  </div>
+</header>
+<main class="wrap {% block width %}{% endblock %}">
+{% if role and not panel_name %}
+  <a class="back" href="{% url 'panel' role %}"><img src="{% static 'assets/next.png' %}" alt="" width="17">В кабинет</a>
+{% endif %}
+{% for message in messages %}
+  <div role="status" class="flash {% if message.tags == 'error' %}warn{% else %}good{% endif %}">{{ message }}</div>
+{% endfor %}
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>

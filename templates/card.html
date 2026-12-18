@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block width %}narrow{% endblock %}
+{% block content %}
+<form method="post" class="surface sheet stack">
+  {% csrf_token %}<h1>{{ title }}</h1>
+  <p>Выберите учебную карту. Реальные реквизиты не нужны.</p>
+  {{ form.as_div }}
+  <p class="muted">Если сумма расходов за день превысит лимит, перед одобрением и оплатой появится предупреждение.</p>
+  <button>Сохранить</button>
+</form>
+{% endblock %}

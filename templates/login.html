@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<div class="login">
+  <div class="welcome">
+    <h1>Помощь по дому<br>для всей семьи</h1>
+    <p>Выберите услугу, позовите мастера и проверьте смету вместе с близкими.</p>
+    <div class="sample">
+      <div class="row"><span class="tile"><img src="{% static 'assets/water.png' %}" width="27" alt=""></span><div><strong>Течёт кран на кухне</strong><small>Сантехника · Сергей Волков</small></div></div>
+      <div class="row between"><span>Ориентировочная цена</span><strong>1 500 ₽</strong></div>
+      <div class="row"><img src="{% static 'assets/shield.png' %}" width="24" alt="">Оплата после одобрения</div>
+    </div>
+  </div>
+  <form method="post" class="login-form stack">
+    {% csrf_token %}
+    <h2>Вход в кабинет</h2>
+    <label>Логин<input name="username" required autofocus autocomplete="username" value="{{ username }}" placeholder="Введите логин"></label>
+    <label>Пароль<span class="password"><input id="pass" type="password" name="password" required autocomplete="current-password" placeholder="Введите пароль"><button type="button" class="plain" id="reveal">Показать</button></span></label>
+    <button class="large">Войти</button>
+    <p class="muted">Логины и пароли для первого входа указаны в файле README.md в папке проекта.</p>
+  </form>
+</div>
+{% endblock %}

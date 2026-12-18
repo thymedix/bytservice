@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load money static %}
+{% block content %}
+<div class="row between top">
+  <span class="badge">{{ panel_name }}</span>
+  {% if role == 'master' and not locked and masters %}
+  <form method="post" class="row" action="{% url 'select' role %}">{% csrf_token %}
+    <label for="picker" class="muted">Выбрать мастера</label>
+    <select name="master" id="picker" data-submit>{% for m in masters %}<option value="{{ m.pk }}" {% if request.master.pk == m.pk %}selected{% endif %}>{{ m.name }}</option>{% endfor %}</select>
+    <noscript><button>Выбрать</button></noscript>
+  </form>
+  {% endif %}
+</div>
+{% if role == "client" %}{% include "request.html" %}{% endif %}
+{% if stats %}
+<div class="stats surface">
+  {% for name, value in stats.items %}<div><small>{{ name }}</small><strong>{{ value }}</strong></div>{% endfor %}
+</div>
+{% endif %}
+<div class="row between heading">
+  <h1>{{ title }}</h1>
+  <div class="row tools">
+  {% if role == "relative" %}<a class="button" href="{% url 'card' role %}">Карта и лимит</a>{% endif %}
+  {% if role == "admin" %}
+    <a class="button soft" href="{% url 'staff' role %}">Мастера</a>
+    <a class="button" href="{% url 'database' role %}">База данных</a>
+  {% else %}
+    <form method="get">
+      <select aria-label="Фильтр по статусу" name="filter" data-submit>
+        <option value="all">{% if role == "relative" %}Все счета{% else %}Все заявки{% endif %}</option>
+        <option value="active" {% if mode == 'active' %}selected{% endif %}>Активные</option>
+        <option value="paid" {% if mode == 'paid' %}selected{% endif %}>Оплаченные</option>
+      </select>
+      <noscript><button>Применить</button></noscript>
+    </form>
+  {% endif %}
+  </div>
+</div>
+{% if role == "relative" %}
+<div class="summary row">
+  <span>{% if wallet.card %}Учебная карта <b>•• {{ wallet.card }}</b>{% else %}Карта не привязана{% endif %}</span>
+  <span>Сегодня оплачено <b>{{ spent|money }}</b></span>
+  <span>Дневной лимит <b>{{ wallet.daily_limit|money }}</b></span>
+</div>
+{% endif %}
+<section class="surface orders" aria-label="{{ title }}">
+{% for o in orders %}
+  <div class="order {% if role == 'relative' or role == 'admin' %}review{% endif %}">
+    <span class="tile"><img src="/static/assets/{{ o.master.icon }}.png" width="26" alt=""></span>
+    <div class="subject"><a href="{% url 'detail' role o.pk %}">{{ o.description }}</a>
+      <small>№ {{ o.id }} &nbsp;·&nbsp; {{ o.created|date:"d.m" }} &nbsp;·&nbsp; {{ o.master.name }}</small>
+    </div>
+    {% if role == 'relative' or role == 'admin' %}
+      <div class="analysis"><small>ИИ-анализ цен</small><span class="{{ o.analysis.1 }}">{{ o.analysis.0 }}</span></div>
+    {% endif %}
+    <div class="state"><span class="pill {{ o.color }}">{{ o.state }}</span>
+      {% if role == 'relative' and o.paid_at %}<a class="receipt" href="{% url 'receipt' role o.pk %}">Сохранить чек</a>{% endif %}
+    </div>
+    <strong class="price">{% if not o.total %}<small>Ориентир</small>{% endif %}{{ o.price|money }}</strong>
+    <img class="arrow" src="{% static 'assets/next.png' %}" width="19" alt="">
+  </div>
+{% empty %}
+  <p class="empty">{% if mode == 'active' or mode == 'paid' %}По этому фильтру ничего не найдено. <a href="{% url 'panel' role %}">Показать все</a>{% elif role == "relative" %}Счетов пока нет{% else %}Заявок пока нет{% endif %}</p>
+{% endfor %}
+</section>
+{% if role == "admin" %}<p class="muted foot">Превышение цены учитывается один раз на заявку, даже если мастер позже снизил стоимость.</p>{% endif %}
+{% endblock %}
